@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flower
+  labels:
+    app: oneproject
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oneproject
+  template:
+    metadata:
+      labels:
+        app: oneproject
+    spec:
+      priorityClassName: app-medium-priority
+      containers:
+        - name: flower
+          image: oneproject_local_django:latest
+          command: ["celery", "-A", "oneproject", "flower"]
+          envFrom:
+            - configMapRef:
+                name: django-config
+      initContainers:
+        - name: celery-check-workers-ready
+          image: oneproject_local_django:latest
+          command:
+            ['sh', '-c', 'until celery -A oneproject inspect ping; do echo Waiting for Celery workers to be ready; sleep 5; done']
+          envFrom:
+            - configMapRef:
+                name: django-config

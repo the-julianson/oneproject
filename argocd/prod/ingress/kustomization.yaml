@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+resources:
+- ../../sandbox/ingress
+patches:
+- patch: |-
+    - op: replace
+      path: /metadata/name
+      value: argocd-oneproject-tls
+    - op: replace
+      path: /spec/secretName
+      value: argocd-oneproject-tls
+    - op: replace
+      path: /spec/dnsNames
+      value:
+        - argocd.sixfeetup.com
+  target:
+    kind: Certificate
+    name: argocd-sandbox-oneproject-tls
+- patch: |-
+    - op: replace
+      path: /metadata/name
+      value: argocd-oneproject
+    - op: replace
+      path: /spec/routes/0/match
+      value: Host(`argocd.sixfeetup.com`)
+    - op: replace
+      path: /spec/routes/1/match
+      value: Host(`argocd.sixfeetup.com`) && Headers(`Content-Type`, `application/grpc`)
+    - op: replace
+      path: /spec/tls
+      value: argocd-oneproject-tls
+  target:
+    kind: IngressRoute
+    name: argocd-sandbox-oneproject
+kind: Kustomization

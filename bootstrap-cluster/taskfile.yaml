@@ -1,0 +1,15 @@
+version: '3'
+
+dotenv: ['.env', '{{.ENV}}/.env']
+
+includes:
+  argocd: ./argocd.yaml
+  k3s: ./k3s.yaml
+
+tasks:
+  default:
+    desc: |
+      List all available tasks in the Taskfile.
+    cmds:
+      - task --list
+
